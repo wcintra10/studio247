@@ -2267,6 +2267,8 @@
             </form>
           </div>
 
+        </section>
+
 
         <!-- ===============================================================
              MÓDULO 10: BACKUP & RESTAURAÇÃO COMPLETA DE DADOS
@@ -6944,31 +6946,6 @@
     }
 
     // =========================================================================
-    // INICIALIZAÇÃO
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      const now = new Date();
-      document.getElementById('today-date-text').textContent = now.toLocaleDateString('pt-BR', {
-        weekday: 'short',
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      });
-
-      renderPermissionsMatrix(buildFullPermissions(false));
-
-      // Verifica se a URL possui ?agendar=1 para abrir diretamente o portal público do cliente
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('agendar') === '1') {
-        openPublicBookingPortal();
-        return;
-      }
-
-      if (useDemoMode) {
-        loadDemoStateFromStorage();
-      }
-
-    // =========================================================================
     // CONTROLE DE TEMA (FUNDO PRETO / FUNDO BRANCO)
     // =========================================================================
     window.applyAppTheme = function(theme) {
@@ -7012,8 +6989,33 @@
       }
     };
 
-    // Sincroniza rótulo e ícone dos botões de tema ao carregar
-    window.applyAppTheme(localStorage.getItem('studio247_theme') || 'dark');
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Sincroniza rótulo e ícone dos botões de tema ao carregar (inclusive no link ?agendar=1)
+      window.applyAppTheme(localStorage.getItem('studio247_theme') || 'dark');
+
+      const now = new Date();
+      document.getElementById('today-date-text').textContent = now.toLocaleDateString('pt-BR', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+
+      renderPermissionsMatrix(buildFullPermissions(false));
+
+      // Verifica se a URL possui ?agendar=1 para abrir diretamente o portal público do cliente
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('agendar') === '1') {
+        openPublicBookingPortal();
+        return;
+      }
+
+      if (useDemoMode) {
+        loadDemoStateFromStorage();
+      }
 
       if (window.lucide) lucide.createIcons();
     });
