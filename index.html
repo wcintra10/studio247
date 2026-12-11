@@ -766,6 +766,19 @@
             </span>
             <span id="sidebar-bookings-badge" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">0</span>
           </button>
+
+          <button data-target="backup" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-graphite-800/80 border border-transparent transition cursor-pointer">
+            <i data-lucide="database-backup" class="w-4 h-4 shrink-0"></i>
+            <span>10. Backup & Restauração</span>
+          </button>
+
+          <button id="nav-btn-infraestrutura" data-target="infraestrutura" class="nav-btn hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-graphite-800/80 border border-transparent transition cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i data-lucide="server" class="w-4 h-4 shrink-0 text-amber-400"></i>
+              <span>11. Infra & Planos</span>
+            </span>
+            <span class="px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Master</span>
+          </button>
         </nav>
       </div>
 
@@ -2254,6 +2267,646 @@
             </form>
           </div>
 
+
+        <!-- ===============================================================
+             MÓDULO 10: BACKUP & RESTAURAÇÃO COMPLETA DE DADOS
+        ================================================================ -->
+        <section id="view-backup" class="module-view hidden space-y-6">
+          
+          <!-- ABAS DO MÓDULO BACKUP -->
+          <div class="flex flex-wrap items-center gap-2 border-b border-graphite-800 pb-3">
+            <button data-module="backup" data-tab="exportar_backup" onclick="switchModuleTab('backup', 'exportar_backup')" class="module-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 transition cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Exportar Backup & Planilhas</span>
+            </button>
+            <button data-module="backup" data-tab="restaurar_backup" onclick="switchModuleTab('backup', 'restaurar_backup')" class="module-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-graphite-900 text-slate-400 hover:text-white border border-graphite-800 transition cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Restaurar Dados (.JSON)</span>
+            </button>
+          </div>
+
+          <!-- ABA 10.1: EXPORTAR BACKUP COMPLETO E RELATÓRIOS CSV -->
+          <div data-tab-panel="backup:exportar_backup" class="space-y-6">
+            
+            <!-- 4 KPIs de Backup -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total de Registros</span>
+                  <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+                    <i data-lucide="database" class="w-5 h-5"></i>
+                  </div>
+                </div>
+                <p id="bkp-kpi-total-records" class="text-2xl font-extrabold text-white mt-3">0</p>
+                <p class="text-xs text-slate-400 mt-1">Somando todos os módulos</p>
+              </div>
+
+              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tamanho do Backup</span>
+                  <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
+                    <i data-lucide="file-json" class="w-5 h-5"></i>
+                  </div>
+                </div>
+                <p id="bkp-kpi-total-size" class="text-2xl font-extrabold text-white mt-3">0 KB</p>
+                <p class="text-xs text-slate-400 mt-1">Arquivo JSON completo</p>
+              </div>
+
+              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Último Backup Baixado</span>
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                  </div>
+                </div>
+                <p id="bkp-kpi-last-date" class="text-base font-extrabold text-emerald-400 mt-3">Ainda não realizado</p>
+                <p id="bkp-kpi-last-hint" class="text-xs text-slate-400 mt-1">Recomendado: 1x por semana</p>
+              </div>
+
+              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Origem dos Dados</span>
+                  <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                    <i data-lucide="cloud" class="w-5 h-5"></i>
+                  </div>
+                </div>
+                <p id="bkp-kpi-source" class="text-base font-extrabold text-white mt-3">Firebase Cloud</p>
+                <p class="text-xs text-slate-400 mt-1">Projeto: studio-247-a4655</p>
+              </div>
+            </div>
+
+            <!-- Cartão Principal: Gerar Backup Completo (.JSON) -->
+            <div class="bg-gradient-to-br from-graphite-900 via-graphite-900 to-cyan-950/25 border border-cyan-500/35 rounded-3xl p-6 sm:p-8 space-y-6">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-xs font-bold uppercase tracking-wider">
+                    <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i> Cópia de Segurança Completa
+                  </span>
+                  <h3 class="text-xl sm:text-2xl font-extrabold text-white">Baixar Backup Completo de Todos os Dados</h3>
+                  <p class="text-xs sm:text-sm text-slate-400">
+                    Gera um arquivo <code class="text-cyan-300 font-mono">.json</code> contendo 100% das lavagens, financeiro, clientes, estoque, serviços, equipe, comissões, agendamentos, usuários e configurações de horários. Guarde este arquivo no seu computador, Google Drive ou pendrive.
+                  </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+                  <button type="button" onclick="downloadFullSystemBackup()" class="px-6 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-xl shadow-cyan-500/20 transition flex items-center justify-center gap-2.5 cursor-pointer">
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                    <span>Baixar Backup Completo (.JSON)</span>
+                  </button>
+
+                  <button type="button" onclick="saveBrowserQuickSnapshot()" class="px-5 py-2.5 rounded-xl bg-graphite-850 hover:bg-graphite-800 border border-graphite-700 text-slate-200 font-semibold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="bookmark-plus" class="w-4 h-4 text-cyan-400"></i>
+                    <span>Salvar Ponto Rápido no Navegador</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Resumo das Coleções que serão salvas no Backup -->
+              <div class="pt-4 border-t border-graphite-800">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Conteúdo Incluído no Arquivo de Backup:</p>
+                <div id="bkp-collections-summary-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                  <!-- Preenchido via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Exportação Individual em Planilha Excel (.CSV) -->
+            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i>
+                  <span>Exportar Planilhas Individuais (.CSV / Excel)</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Baixe tabelas separadas prontas para abrir no Microsoft Excel ou Google Planilhas</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <button type="button" onclick="exportCollectionCsv('lavagens')" class="p-4 rounded-2xl bg-graphite-850 hover:bg-graphite-800 border border-graphite-800 hover:border-emerald-500/40 text-left transition flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p class="text-sm font-bold text-white">Histórico de Lavagens (PDV)</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Clientes, placas, valores e status</p>
+                  </div>
+                  <i data-lucide="download" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                </button>
+
+                <button type="button" onclick="exportCollectionCsv('financeiro')" class="p-4 rounded-2xl bg-graphite-850 hover:bg-graphite-800 border border-graphite-800 hover:border-emerald-500/40 text-left transition flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p class="text-sm font-bold text-white">Fluxo de Caixa (Financeiro)</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Todas as entradas e despesas</p>
+                  </div>
+                  <i data-lucide="download" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                </button>
+
+                <button type="button" onclick="exportCollectionCsv('clientes')" class="p-4 rounded-2xl bg-graphite-850 hover:bg-graphite-800 border border-graphite-800 hover:border-emerald-500/40 text-left transition flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p class="text-sm font-bold text-white">Base de Clientes (CRM)</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Telefones, visitas e total gasto</p>
+                  </div>
+                  <i data-lucide="download" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                </button>
+
+                <button type="button" onclick="exportCollectionCsv('estoque')" class="p-4 rounded-2xl bg-graphite-850 hover:bg-graphite-800 border border-graphite-800 hover:border-emerald-500/40 text-left transition flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p class="text-sm font-bold text-white">Inventário de Estoque</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Produtos, quantidades e mínimos</p>
+                  </div>
+                  <i data-lucide="download" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                </button>
+
+                <button type="button" onclick="exportCollectionCsv('equipe')" class="p-4 rounded-2xl bg-graphite-850 hover:bg-graphite-800 border border-graphite-800 hover:border-emerald-500/40 text-left transition flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p class="text-sm font-bold text-white">Comissões & Vales da Equipe</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Lançamentos detalhados por lavador</p>
+                  </div>
+                  <i data-lucide="download" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                </button>
+
+                <button type="button" onclick="exportCollectionCsv('agendamentos')" class="p-4 rounded-2xl bg-graphite-850 hover:bg-graphite-800 border border-graphite-800 hover:border-emerald-500/40 text-left transition flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p class="text-sm font-bold text-white">Agendamentos Online</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Datas, horários, veículos e status</p>
+                  </div>
+                  <i data-lucide="download" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pontos de Restauração Salvos no Navegador -->
+            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-base font-bold text-white">Pontos de Restauração Rápidos (Navegador Local)</h3>
+                  <p class="text-xs text-slate-400">Cópias instantâneas salvas neste dispositivo para recuperação rápida</p>
+                </div>
+              </div>
+              <div id="bkp-snapshots-list" class="space-y-2.5">
+                <!-- Preenchido via JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ABA 10.2: RESTAURAR DADOS VIA ARQUIVO .JSON -->
+          <div data-tab-panel="backup:restaurar_backup" class="hidden space-y-6">
+            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-5">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="rotate-ccw" class="w-5 h-5 text-amber-400"></i>
+                  <span>Restaurar Sistema a partir de um Arquivo de Backup (.JSON)</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Selecione um arquivo <code class="text-cyan-300">.json</code> gerado anteriormente pelo Studio 247 para visualizar e importar os dados de volta para o banco.</p>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-graphite-850 border-2 border-dashed border-graphite-700 hover:border-cyan-500/50 transition text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center mx-auto">
+                  <i data-lucide="file-up" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-white">Selecione o arquivo Studio247_Backup_*.json</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Os dados serão validados antes de qualquer alteração no banco de dados</p>
+                </div>
+                <label class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+                  <i data-lucide="folder-open" class="w-4 h-4"></i>
+                  <span>Escolher Arquivo de Backup (.JSON)</span>
+                  <input type="file" id="bkp-restore-file-input" accept=".json,application/json" onchange="handleBackupFileSelected(event)" class="hidden" />
+                </label>
+              </div>
+
+              <!-- Pré-visualização e Confirmação da Restauração -->
+              <div id="bkp-restore-preview-box" class="hidden space-y-5 pt-2">
+                <div class="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div>
+                    <span class="text-slate-400 block">Arquivo Carregado:</span>
+                    <strong id="bkp-preview-filename" class="text-white text-sm">backup.json</strong>
+                  </div>
+                  <div>
+                    <span class="text-slate-400 block">Data do Backup:</span>
+                    <strong id="bkp-preview-date" class="text-cyan-300">-</strong>
+                  </div>
+                  <div>
+                    <span class="text-slate-400 block">Exportado por:</span>
+                    <strong id="bkp-preview-author" class="text-slate-200">-</strong>
+                  </div>
+                </div>
+
+                <!-- Seleção de Coleções para Restaurar -->
+                <div class="space-y-2">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">Selecione os Módulos que Deseja Restaurar:</label>
+                  <div id="bkp-restore-collections-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    <!-- Preenchido via JS -->
+                  </div>
+                </div>
+
+                <!-- Modo de Restauração -->
+                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-3">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">Modo de Importação:</label>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <label class="p-3.5 rounded-xl bg-graphite-900 border border-cyan-500/40 flex items-start gap-3 cursor-pointer">
+                      <input type="radio" name="bkp-restore-mode" value="merge" checked class="mt-1 text-cyan-500" />
+                      <div>
+                        <span class="text-xs font-bold text-white block">Mesclar & Atualizar (Seguro — Recomendado)</span>
+                        <span class="text-[11px] text-slate-400">Adiciona registros ausentes e atualiza os existentes sem apagar dados mais recentes.</span>
+                      </div>
+                    </label>
+                    <label class="p-3.5 rounded-xl bg-graphite-900 border border-graphite-700 flex items-start gap-3 cursor-pointer">
+                      <input type="radio" name="bkp-restore-mode" value="replace" class="mt-1 text-rose-500" />
+                      <div>
+                        <span class="text-xs font-bold text-rose-300 block">Substituir Coleções Selecionadas</span>
+                        <span class="text-[11px] text-slate-400">Apaga os dados atuais das coleções marcadas e restaura exatamente o estado do backup.</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="bkp-restore-progress" class="hidden p-3.5 rounded-xl bg-graphite-850 border border-cyan-500/30 text-xs text-cyan-300 font-semibold">
+                  Processando restauração...
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-3">
+                  <button type="button" onclick="cancelBackupRestorePreview()" class="px-4 py-2.5 rounded-xl bg-graphite-800 hover:bg-graphite-700 text-slate-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    Cancelar
+                  </button>
+                  <button type="button" onclick="executeBackupRestore()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Confirmar e Restaurar Dados</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ===============================================================
+             MÓDULO 11: INFRAESTRUTURA, LIMITES & PLANOS (EXCLUSIVO MASTER)
+        ================================================================ -->
+        <section id="view-infraestrutura" class="module-view hidden space-y-6">
+          
+          <!-- Banner Exclusivo Administrador Master -->
+          <div class="bg-gradient-to-r from-graphite-900 via-graphite-900 to-amber-950/30 border border-amber-500/40 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
+                  <i data-lucide="crown" class="w-3 h-3"></i> Exclusivo Administrador Master
+                </span>
+                <span class="text-xs text-slate-400 font-mono">wcintra10@gmail.com</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">Monitoramento de Banco de Dados (Firebase) & Hospedagem (Vercel)</h3>
+              <p class="text-xs text-slate-400">Acompanhe o espaço utilizado em tempo real, os limites das contas gratuitas e os planos disponíveis caso precise expandir.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="renderInfrastructureSection(); showToast('Medição de armazenamento atualizada!', 'info');" class="px-3.5 py-2 rounded-xl bg-graphite-850 hover:bg-graphite-800 border border-graphite-700 text-xs font-bold text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>Recalcular</span>
+              </button>
+              <a href="https://console.firebase.google.com/project/studio-247-a4655/usage" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs transition flex items-center gap-1.5">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Console Firebase</span>
+              </a>
+              <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-bold text-xs transition flex items-center gap-1.5">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Painel Vercel</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- ABAS DO MÓDULO INFRAESTRUTURA -->
+          <div class="flex flex-wrap items-center gap-2 border-b border-graphite-800 pb-3">
+            <button data-module="infraestrutura" data-tab="consumo_atual" onclick="switchModuleTab('infraestrutura', 'consumo_atual')" class="module-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 transition cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+              <span>Tamanho Atual & Limites</span>
+            </button>
+            <button data-module="infraestrutura" data-tab="planos_limites" onclick="switchModuleTab('infraestrutura', 'planos_limites')" class="module-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-graphite-900 text-slate-400 hover:text-white border border-graphite-800 transition cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="credit-card" class="w-4 h-4"></i>
+              <span>Planos Disponíveis para Assinar</span>
+            </button>
+          </div>
+
+          <!-- ABA 11.1: TAMANHO ATUAL & LIMITES (FIREBASE + VERCEL) -->
+          <div data-tab-panel="infraestrutura:consumo_atual" class="space-y-6">
+            
+            <!-- 4 KPIs Principais de Infraestrutura -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Banco Firebase Usado</span>
+                  <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                    <i data-lucide="flame" class="w-5 h-5"></i>
+                  </div>
+                </div>
+                <p id="infra-fb-used-size" class="text-2xl font-extrabold text-white mt-3">0 KB</p>
+                <p id="infra-fb-used-pct" class="text-xs text-emerald-400 font-semibold mt-1">0,00% de 1 GiB (Grátis)</p>
+              </div>
+
+              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Documentos no Banco</span>
+                  <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                  </div>
+                </div>
+                <p id="infra-fb-total-docs" class="text-2xl font-extrabold text-white mt-3">0 docs</p>
+                <p id="infra-fb-remaining-washes" class="text-xs text-slate-400 mt-1">Espaço para +1.000.000 lavagens</p>
+              </div>
+
+              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-blue-400">Tamanho App na Vercel</span>
+                  <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
+                    <i data-lucide="globe" class="w-5 h-5"></i>
+                  </div>
+                </div>
+                <p id="infra-vercel-app-size" class="text-2xl font-extrabold text-white mt-3">0 KB</p>
+                <p class="text-xs text-emerald-400 font-semibold mt-1">Limite Deploy: 100 MB (Hobby)</p>
+              </div>
+
+              <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Tráfego Vercel Grátis</span>
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="gauge" class="w-5 h-5"></i>
+                  </div>
+                </div>
+                <p id="infra-vercel-est-visits" class="text-2xl font-extrabold text-white mt-3">~250 mil</p>
+                <p class="text-xs text-slate-400 mt-1">Acessos/mês dentro dos 100 GB</p>
+              </div>
+            </div>
+
+            <!-- BLOCO DETALHADO 1: FIREBASE CLOUD FIRESTORE -->
+            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+                    <span>1. Firebase Cloud Firestore — Armazenamento e Cotas Diárias (Projeto: studio-247-a4655)</span>
+                  </h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Cálculo oficial baseado no tamanho real dos documentos armazenados + metadados do Firestore</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold self-start">
+                  Plano Atual: Spark (Gratuito)
+                </span>
+              </div>
+
+              <!-- Barras de Progresso dos Limites do Firebase -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-200">Armazenamento Total (Storage)</span>
+                    <span id="infra-fb-storage-ratio" class="font-mono text-cyan-400 font-bold">0 KB / 1.024 MB (1 GiB)</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-graphite-950 overflow-hidden">
+                    <div id="infra-fb-storage-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 1%"></div>
+                  </div>
+                  <p class="text-[11px] text-slate-400">Limite gratuito total do banco de dados no plano Spark: <strong>1 GiB (1.073.741.824 bytes)</strong>.</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-200">Leituras por Abertura do Painel</span>
+                    <span id="infra-fb-reads-ratio" class="font-mono text-amber-300 font-bold">0 / 50.000 leituras/dia</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-graphite-950 overflow-hidden">
+                    <div id="infra-fb-reads-bar" class="h-full bg-gradient-to-r from-amber-500 to-cyan-400 rounded-full transition-all duration-500" style="width: 1%"></div>
+                  </div>
+                  <p id="infra-fb-opens-per-day" class="text-[11px] text-slate-400">Permite abrir o sistema centenas de vezes por dia gratuitamente.</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-200">Gravações Registradas Hoje</span>
+                    <span id="infra-fb-writes-ratio" class="font-mono text-emerald-400 font-bold">0 / 20.000 gravações/dia</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-graphite-950 overflow-hidden">
+                    <div id="infra-fb-writes-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 1%"></div>
+                  </div>
+                  <p class="text-[11px] text-slate-400">Cada nova lavagem, agendamento ou despesa consome 1 a 2 gravações.</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-200">Autenticação (Usuários Cadastrados)</span>
+                    <span id="infra-fb-auth-ratio" class="font-mono text-blue-400 font-bold">0 / 50.000 usuários/mês</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-graphite-950 overflow-hidden">
+                    <div id="infra-fb-auth-bar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 1%"></div>
+                  </div>
+                  <p class="text-[11px] text-slate-400">Logins com e-mail e senha são 100% gratuitos até 50 mil usuários ativos/mês.</p>
+                </div>
+              </div>
+
+              <!-- Tabela Detalhada de Tamanho por Coleção -->
+              <div class="pt-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Detalhamento do Tamanho por Coleção no Firestore</h4>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-graphite-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <th class="py-3 px-3">Coleção Firestore</th>
+                        <th class="py-3 px-3">Módulo</th>
+                        <th class="py-3 px-3">Documentos</th>
+                        <th class="py-3 px-3">Média / Doc</th>
+                        <th class="py-3 px-3">Tamanho Total</th>
+                        <th class="py-3 px-3 text-right">% do Banco</th>
+                      </tr>
+                    </thead>
+                    <tbody id="infra-collections-table-body" class="divide-y divide-graphite-800/70 text-sm">
+                      <!-- Preenchido via JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- BLOCO DETALHADO 2: VERCEL HOSTING -->
+            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="triangle" class="w-5 h-5 text-cyan-400"></i>
+                    <span>2. Vercel — Hospedagem Web, Tamanho do Código e Limites</span>
+                  </h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Arquitetura Single-File Estática: zero consumo de servidor backend ou minutos de build</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold self-start">
+                  Plano Atual: Hobby (Gratuito)
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
+                  <span class="text-xs font-bold text-slate-300 block">Tamanho do Arquivo Principal</span>
+                  <p id="infra-vercel-html-detail" class="text-lg font-extrabold text-cyan-400">0 KB</p>
+                  <p class="text-[11px] text-slate-400">Limite máximo por deploy na Vercel Hobby: <strong>100 MB</strong> (usando menos de 0,4%).</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
+                  <span class="text-xs font-bold text-slate-300 block">Largura de Banda Mensal (CDN)</span>
+                  <p class="text-lg font-extrabold text-emerald-400">100 GB / mês grátis</p>
+                  <p id="infra-vercel-bandwidth-hint" class="text-[11px] text-slate-400">Suporta centenas de milhares de aberturas mensais do painel e agendamento.</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-2">
+                  <span class="text-xs font-bold text-slate-300 block">Domínios & SSL HTTPS</span>
+                  <p class="text-lg font-extrabold text-white">Até 50 domínios grátis</p>
+                  <p class="text-[11px] text-slate-400">Certificado SSL automático e rede global CDN inclusos sem custo.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ABA 11.2: PLANOS DISPONÍVEIS PARA ASSINAR (FIREBASE & VERCEL) -->
+          <div data-tab-panel="infraestrutura:planos_limites" class="hidden space-y-6">
+            
+            <!-- SEÇÃO A: PLANOS DO GOOGLE FIREBASE -->
+            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+                    <span>Planos do Google Firebase (Banco de Dados Firestore & Login)</span>
+                  </h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Compare o plano gratuito atual com o plano sob demanda caso o volume de dados cresça</p>
+                </div>
+                <a href="https://console.firebase.google.com/project/studio-247-a4655/overview" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition inline-flex items-center gap-1.5 self-start">
+                  <span>Gerenciar Plano no Firebase</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Firebase Spark -->
+                <div class="p-6 rounded-2xl bg-graphite-850 border-2 border-emerald-500/40 flex flex-col justify-between space-y-4">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-lg font-extrabold text-white">Plano Spark (Gratuito)</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">Plano Atual</span>
+                    </div>
+                    <p class="text-3xl font-extrabold text-emerald-400">US$ 0 <span class="text-xs font-normal text-slate-400">/ mês (Sem cartão)</span></p>
+                    <ul class="space-y-2 text-xs text-slate-300 pt-2 border-t border-graphite-800">
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Armazenamento Firestore:</strong> 1 GiB (~1.024 MB)</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Leituras de Dados:</strong> 50.000 por dia (~1,5 milhão/mês)</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Gravações de Dados:</strong> 20.000 por dia (~600 mil/mês)</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Exclusões de Dados:</strong> 20.000 por dia</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Transferência de Rede:</strong> 10 GiB por mês</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span><strong>Firebase Auth (Logins):</strong> Até 50.000 usuários/mês</span></li>
+                    </ul>
+                  </div>
+                  <p class="text-[11px] text-slate-400 pt-3 border-t border-graphite-800">
+                    Ideal para operar 1 a 3 unidades de lava jato com milhares de atendimentos mensais sem pagar nada.
+                  </p>
+                </div>
+
+                <!-- Firebase Blaze -->
+                <div class="p-6 rounded-2xl bg-graphite-850 border border-amber-500/40 flex flex-col justify-between space-y-4">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-lg font-extrabold text-white">Plano Blaze (Pague pelo Uso)</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-bold">Escala Ilimitada</span>
+                    </div>
+                    <p class="text-3xl font-extrabold text-amber-400">US$ 0 fixo <span class="text-xs font-normal text-slate-400">+ excedente usado</span></p>
+                    <ul class="space-y-2 text-xs text-slate-300 pt-2 border-t border-graphite-800">
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Mantém 100% da cota grátis do Spark</strong> todos os dias/meses</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Armazenamento extra:</strong> ~US$ 0,15 por GiB/mês</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Leituras extras:</strong> ~US$ 0,03 a cada 100.000 leituras</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Gravações extras:</strong> ~US$ 0,09 a cada 100.000 gravações</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Rede extra:</strong> ~US$ 0,12 por GiB transferido</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Controle de Gastos:</strong> Permite definir alerta/teto mensal</span></li>
+                    </ul>
+                  </div>
+                  <p class="text-[11px] text-slate-400 pt-3 border-t border-graphite-800">
+                    Para um lava jato médio, mesmo no plano Blaze, a fatura mensal costuma ficar entre <strong>US$ 0,00 e US$ 3,00/mês</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- SEÇÃO B: PLANOS DA VERCEL -->
+            <div class="bg-graphite-900 border border-graphite-800 rounded-2xl p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="triangle" class="w-5 h-5 text-cyan-400"></i>
+                    <span>Planos da Vercel (Hospedagem do Sistema Web)</span>
+                  </h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Compare a hospedagem gratuita com o plano comercial caso queira vender o sistema para outros lava jatos</p>
+                </div>
+                <a href="https://vercel.com/account/billing" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition inline-flex items-center gap-1.5 self-start">
+                  <span>Ver Planos no Painel Vercel</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Vercel Hobby -->
+                <div class="p-6 rounded-2xl bg-graphite-850 border-2 border-cyan-500/40 flex flex-col justify-between space-y-4">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-lg font-extrabold text-white">Plano Hobby (Gratuito)</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[11px] font-bold">Plano Atual</span>
+                    </div>
+                    <p class="text-3xl font-extrabold text-cyan-400">US$ 0 <span class="text-xs font-normal text-slate-400">/ mês</span></p>
+                    <ul class="space-y-2 text-xs text-slate-300 pt-2 border-t border-graphite-800">
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span><strong>Largura de Banda:</strong> 100 GB / mês incluídos</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span><strong>Requisições Edge CDN:</strong> 1.000.000 / mês</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span><strong>Deploys:</strong> Ilimitados (até 100 atualizações/dia)</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span><strong>Domínio Próprio + SSL:</strong> Incluso gratuitamente</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i> <span><strong>Termo de Uso:</strong> Uso próprio / não-comercial</span></li>
+                    </ul>
+                  </div>
+                  <p class="text-[11px] text-slate-400 pt-3 border-t border-graphite-800">
+                    Perfeito para uso interno do seu próprio lava jato e agendamento online dos seus clientes.
+                  </p>
+                </div>
+
+                <!-- Vercel Pro -->
+                <div class="p-6 rounded-2xl bg-graphite-850 border border-blue-500/40 flex flex-col justify-between space-y-4">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-lg font-extrabold text-white">Plano Pro (Comercial / SaaS)</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[11px] font-bold">Comercial</span>
+                    </div>
+                    <p class="text-3xl font-extrabold text-blue-400">US$ 20 <span class="text-xs font-normal text-slate-400">/ mês (~R$ 115/mês)</span></p>
+                    <ul class="space-y-2 text-xs text-slate-300 pt-2 border-t border-graphite-800">
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i> <span><strong>Licença Comercial Oficial:</strong> Liberado para vender como SaaS</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i> <span><strong>Largura de Banda:</strong> 1 TB (1.000 GB) / mês (10x maior)</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i> <span><strong>Requisições Edge CDN:</strong> 10.000.000 / mês</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i> <span><strong>Proteção DDoS & Firewall:</strong> Avançados + suporte prioritário</span></li>
+                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i> <span><strong>Colaboração:</strong> Adição de membros na equipe de desenvolvimento</span></li>
+                    </ul>
+                  </div>
+                  <p class="text-[11px] text-slate-400 pt-3 border-t border-graphite-800">
+                    Recomendado apenas quando você começar a comercializar o sistema Studio 247 para outros estabelecimentos.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Guia Prático de Decisão -->
+            <div class="bg-graphite-900 border border-cyan-500/30 rounded-2xl p-6 space-y-3">
+              <h4 class="text-sm font-bold text-cyan-400 flex items-center gap-2">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                <span>Resumo Prático: Quando preciso assinar algum plano?</span>
+              </h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-300">
+                <div class="p-3.5 rounded-xl bg-graphite-850 border border-graphite-800">
+                  <strong class="text-white block mb-1">1. Uso apenas no Studio 247</strong>
+                  Continue nos planos gratuitos (<strong>Firebase Spark + Vercel Hobby</strong>). Você tem 1 GiB de banco e 100 GB de tráfego mensal sem custo.
+                </div>
+                <div class="p-3.5 rounded-xl bg-graphite-850 border border-graphite-800">
+                  <strong class="text-white block mb-1">2. Banco acima de 80% (800 MB)</strong>
+                  Faça o backup no Módulo 10, limpe registros antigos se desejar ou ative o <strong>Firebase Blaze</strong> (pagando apenas centavos pelo excedente).
+                </div>
+                <div class="p-3.5 rounded-xl bg-graphite-850 border border-graphite-800">
+                  <strong class="text-white block mb-1">3. Venda do Sistema (SaaS)</strong>
+                  Ao cobrar mensalidade de outros lava jatos usando sua hospedagem, assine o <strong>Vercel Pro (US$ 20/mês)</strong> para estar 100% dentro dos termos comerciais.
+                </div>
+              </div>
+            </div>
+
+          </div>
+
         </section>
 
       </main>
@@ -2416,6 +3069,25 @@
           { id: 'config_agendamento', label: 'Configurar Horários & Vagas' },
           { id: 'novo_agendamento_admin', label: 'Agendar Manualmente' }
         ]
+      },
+      {
+        id: 'backup',
+        label: '10. Backup & Restauração',
+        icon: 'database-backup',
+        tabs: [
+          { id: 'exportar_backup', label: 'Exportar Backup Completo & Planilhas' },
+          { id: 'restaurar_backup', label: 'Restaurar Dados via Arquivo (.JSON)' }
+        ]
+      },
+      {
+        id: 'infraestrutura',
+        label: '11. Infra & Planos (Master)',
+        icon: 'server',
+        masterOnly: true,
+        tabs: [
+          { id: 'consumo_atual', label: 'Tamanho Atual & Limites (Firebase + Vercel)' },
+          { id: 'planos_limites', label: 'Planos Disponíveis para Assinar' }
+        ]
       }
     ];
 
@@ -2444,7 +3116,9 @@
         financeiro: 'fluxo_caixa',
         clientes: 'base_clientes',
         usuarios: 'cadastrar_usuario',
-        agendamentos: 'lista_agendamentos'
+        agendamentos: 'lista_agendamentos',
+        backup: 'exportar_backup',
+        infraestrutura: 'consumo_atual'
       },
       dashboardPeriod: 'today',
       washComparisonMode: 'days', // 'days' | 'weeks' | 'months'
@@ -2845,7 +3519,14 @@
     // =========================================================================
     // MOTOR DE PERMISSÕES POR MÓDULO E POR ABA (RBAC)
     // =========================================================================
+    function isCurrentUserMasterAdmin() {
+      return (state.currentUser?.email || '').toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+    }
+
     function hasTabPermission(moduleId, tabId) {
+      const modSchema = ACCESS_SCHEMA.find(m => m.id === moduleId);
+      if (modSchema?.masterOnly && !isCurrentUserMasterAdmin()) return false;
+      if (isCurrentUserMasterAdmin()) return true;
       const perms = state.currentUser?.permissions;
       if (!perms || !perms[moduleId]) return false;
       return Boolean(perms[moduleId][tabId]);
@@ -2854,6 +3535,8 @@
     function hasModulePermission(moduleId) {
       const modSchema = ACCESS_SCHEMA.find(m => m.id === moduleId);
       if (!modSchema) return false;
+      if (modSchema.masterOnly && !isCurrentUserMasterAdmin()) return false;
+      if (isCurrentUserMasterAdmin()) return true;
       return modSchema.tabs.some(t => hasTabPermission(moduleId, t.id));
     }
 
@@ -2993,7 +3676,9 @@
       financeiro: ['Módulo Financeiro (Fluxo de Caixa)', 'Visão unificada de entradas, despesas fixas, estoque e equipe'],
       clientes: ['Clientes (CRM & Fidelidade)', 'Histórico de visitas e controle automático de fidelidade'],
       usuarios: ['Usuários & Permissões de Acesso', 'Cadastre logins e defina permissões em cada módulo e aba'],
-      agendamentos: ['Agendamento Online & Grade de Horários', 'Gerencie o link público do cliente, vagas por horário e agenda']
+      agendamentos: ['Agendamento Online & Grade de Horários', 'Gerencie o link público do cliente, vagas por horário e agenda'],
+      backup: ['Backup & Restauração de Dados', 'Exporte cópias completas do banco, planilhas Excel e restaure backups'],
+      infraestrutura: ['Infraestrutura, Limites & Planos (Master)', 'Monitoramento exclusivo de armazenamento Firebase, Vercel e planos']
     };
 
     window.navigateTo = function(target, silent = false) {
@@ -3044,6 +3729,12 @@
       syncModuleTabPanels(moduleId, tabId);
       if (moduleId === 'dashboard' && tabId === 'comparativo_lavagens') {
         renderWashComparisonSection();
+      }
+      if (moduleId === 'backup') {
+        renderBackupSection();
+      }
+      if (moduleId === 'infraestrutura') {
+        renderInfrastructureSection();
       }
       if (window.lucide) lucide.createIcons();
     };
@@ -3207,7 +3898,7 @@
     // =========================================================================
     function renderPermissionsMatrix(selectedPermissions = buildFullPermissions(false)) {
       const container = document.getElementById('permissions-matrix-container');
-      container.innerHTML = ACCESS_SCHEMA.map(mod => {
+      container.innerHTML = ACCESS_SCHEMA.filter(m => !m.masterOnly).map(mod => {
         const allChecked = mod.tabs.every(t => selectedPermissions?.[mod.id]?.[t.id]);
         return `
           <div class="p-4 rounded-2xl bg-graphite-850 border border-graphite-800 space-y-3">
@@ -5699,10 +6390,557 @@
       renderCrmTable();
       renderUsersTable();
       renderBookingsTable();
+      renderBackupSection();
+      if (isCurrentUserMasterAdmin()) {
+        renderInfrastructureSection();
+      }
       if (state.isPublicBookingMode) {
         renderPublicBookingScreen();
       }
       if (window.lucide) lucide.createIcons();
+    }
+
+
+    // =========================================================================
+    // MÓDULO 10: BACKUP & RESTAURAÇÃO COMPLETA DE DADOS
+    // =========================================================================
+    const BACKUP_COLLECTIONS_META = [
+      { key: 'lavagens', label: 'Lavagens (PDV)', icon: 'car' },
+      { key: 'servicos', label: 'Serviços & Preços', icon: 'wrench' },
+      { key: 'estoque', label: 'Estoque de Insumos', icon: 'package' },
+      { key: 'funcionarios', label: 'Equipe / Lavadores', icon: 'users' },
+      { key: 'lancamentosEquipe', label: 'Comissões & Vales', icon: 'badge-dollar-sign' },
+      { key: 'despesas', label: 'Despesas Financeiras', icon: 'wallet' },
+      { key: 'agendamentos', label: 'Agendamentos Online', icon: 'calendar-clock' },
+      { key: 'usuarios', label: 'Usuários & Permissões', icon: 'shield-check' }
+    ];
+
+    let pendingRestorePayload = null;
+
+    function buildBackupPayloadObject() {
+      const counts = {};
+      BACKUP_COLLECTIONS_META.forEach(c => {
+        counts[c.key] = Array.isArray(state[c.key]) ? state[c.key].length : 0;
+      });
+      return {
+        meta: {
+          appName: 'Studio 247 — Gestão Automotiva',
+          projectId: firebaseConfig.projectId || 'local',
+          version: '2.0',
+          exportedAt: new Date().toISOString(),
+          exportedAtBR: new Date().toLocaleString('pt-BR'),
+          exportedBy: state.currentUser?.email || 'Administrador',
+          counts
+        },
+        data: {
+          lavagens: state.lavagens || [],
+          servicos: state.servicos || [],
+          estoque: state.estoque || [],
+          funcionarios: state.funcionarios || [],
+          lancamentosEquipe: state.lancamentosEquipe || [],
+          despesas: state.despesas || [],
+          agendamentos: state.agendamentos || [],
+          usuarios: state.usuarios || [],
+          configAgendamento: state.configAgendamento || {}
+        }
+      };
+    }
+
+    function formatBytesHuman(bytes) {
+      const b = Number(bytes || 0);
+      if (b < 1024) return `${b} B`;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1).replace('.', ',')} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2).replace('.', ',')} MB`;
+    }
+
+    function renderBackupSection() {
+      const totalRecords = BACKUP_COLLECTIONS_META.reduce((acc, c) => acc + (state[c.key]?.length || 0), 0);
+      const payload = buildBackupPayloadObject();
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const byteSize = new Blob([jsonStr]).size;
+
+      const kpiRecEl = document.getElementById('bkp-kpi-total-records');
+      if (kpiRecEl) kpiRecEl.textContent = `${totalRecords} registros`;
+
+      const kpiSizeEl = document.getElementById('bkp-kpi-total-size');
+      if (kpiSizeEl) kpiSizeEl.textContent = formatBytesHuman(byteSize);
+
+      const kpiSourceEl = document.getElementById('bkp-kpi-source');
+      if (kpiSourceEl) kpiSourceEl.textContent = useDemoMode ? 'Armazenamento Local' : 'Firebase Cloud';
+
+      try {
+        const lastMeta = JSON.parse(localStorage.getItem('studio247_last_backup_meta') || 'null');
+        const lastDateEl = document.getElementById('bkp-kpi-last-date');
+        const lastHintEl = document.getElementById('bkp-kpi-last-hint');
+        if (lastMeta && lastDateEl) {
+          lastDateEl.textContent = lastMeta.exportedAtBR || '-';
+          lastDateEl.className = 'text-sm sm:text-base font-extrabold text-emerald-400 mt-3';
+          if (lastHintEl) lastHintEl.textContent = `Arquivo: ${lastMeta.filename || 'Studio247_Backup.json'}`;
+        }
+      } catch (e) {}
+
+      const grid = document.getElementById('bkp-collections-summary-grid');
+      if (grid) {
+        grid.innerHTML = [
+          ...BACKUP_COLLECTIONS_META.map(c => `
+            <div class="p-3 rounded-xl bg-graphite-850 border border-graphite-800 flex items-center justify-between">
+              <span class="text-xs text-slate-300 font-medium truncate pr-2">${c.label}</span>
+              <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-400 font-mono text-xs font-bold shrink-0">${state[c.key]?.length || 0}</span>
+            </div>
+          `),
+          `
+            <div class="p-3 rounded-xl bg-graphite-850 border border-graphite-800 flex items-center justify-between">
+              <span class="text-xs text-slate-300 font-medium truncate pr-2">Config. Horários</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold shrink-0">OK</span>
+            </div>
+          `
+        ].join('');
+      }
+
+      renderBrowserSnapshotsList();
+    }
+
+    window.downloadFullSystemBackup = function() {
+      const payload = buildBackupPayloadObject();
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const now = new Date();
+      const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}h${String(now.getMinutes()).padStart(2, '0')}`;
+      const filename = `Studio247_Backup_${stamp}.json`;
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      try {
+        localStorage.setItem('studio247_last_backup_meta', JSON.stringify({
+          exportedAtBR: now.toLocaleString('pt-BR'),
+          filename
+        }));
+      } catch (e) {}
+
+      renderBackupSection();
+      showToast(`Backup completo "${filename}" baixado com sucesso!`, 'success');
+    };
+
+    window.saveBrowserQuickSnapshot = function() {
+      try {
+        const payload = buildBackupPayloadObject();
+        const existing = JSON.parse(localStorage.getItem('studio247_quick_snapshots') || '[]');
+        const snap = {
+          id: `snap-${Date.now()}`,
+          createdAtBR: new Date().toLocaleString('pt-BR'),
+          totalRecords: BACKUP_COLLECTIONS_META.reduce((acc, c) => acc + (state[c.key]?.length || 0), 0),
+          payload
+        };
+        const updated = [snap, ...existing].slice(0, 3);
+        localStorage.setItem('studio247_quick_snapshots', JSON.stringify(updated));
+        renderBrowserSnapshotsList();
+        showToast('Ponto de restauração rápido salvo no navegador!', 'success');
+      } catch (e) {
+        showToast('Não foi possível salvar no navegador (limite de espaço local atingido). Use o download .JSON.', 'warning');
+      }
+    };
+
+    function renderBrowserSnapshotsList() {
+      const container = document.getElementById('bkp-snapshots-list');
+      if (!container) return;
+      let snaps = [];
+      try {
+        snaps = JSON.parse(localStorage.getItem('studio247_quick_snapshots') || '[]');
+      } catch (e) {}
+
+      if (snaps.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500">Nenhum ponto de restauração rápido salvo neste navegador.</p>`;
+        return;
+      }
+
+      container.innerHTML = snaps.map(s => `
+        <div class="p-3.5 rounded-xl bg-graphite-850 border border-graphite-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="font-bold text-white">Snapshot de ${s.createdAtBR}</span>
+            <span class="text-slate-400 ml-2">• ${s.totalRecords} registros totais</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="loadSnapshotIntoRestorePreview('${s.id}')" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-semibold transition cursor-pointer">
+              Restaurar este Ponto
+            </button>
+            <button type="button" onclick="deleteBrowserSnapshot('${s.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition cursor-pointer" title="Remover">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.deleteBrowserSnapshot = function(snapId) {
+      try {
+        const snaps = JSON.parse(localStorage.getItem('studio247_quick_snapshots') || '[]').filter(s => s.id !== snapId);
+        localStorage.setItem('studio247_quick_snapshots', JSON.stringify(snaps));
+        renderBrowserSnapshotsList();
+        showToast('Snapshot removido.', 'info');
+      } catch (e) {}
+    };
+
+    window.loadSnapshotIntoRestorePreview = function(snapId) {
+      try {
+        const snaps = JSON.parse(localStorage.getItem('studio247_quick_snapshots') || '[]');
+        const found = snaps.find(s => s.id === snapId);
+        if (!found || !found.payload) return;
+        switchModuleTab('backup', 'restaurar_backup');
+        populateBackupRestorePreview(found.payload, `Snapshot Local (${found.createdAtBR})`);
+      } catch (e) {}
+    };
+
+    window.exportCollectionCsv = function(type) {
+      let headers = [];
+      let rows = [];
+      let filename = `Studio247_${type}_${getTodayISO(0)}.csv`;
+
+      if (type === 'lavagens') {
+        headers = ['Data', 'Cliente', 'Telefone', 'Placa', 'Veiculo', 'Servico', 'Valor', 'Pagamento', 'Status_Pagamento', 'Status_Patio', 'Lavador'];
+        rows = state.lavagens.map(l => [l.data, l.cliente, l.telefone, l.placa, l.veiculo, l.servicoNome, Number(l.valor || 0).toFixed(2).replace('.', ','), l.pagamento, l.pago, l.status, l.funcionarioNome]);
+      } else if (type === 'financeiro') {
+        headers = ['Data', 'Tipo', 'Descricao', 'Categoria', 'Valor'];
+        const entradas = state.lavagens.filter(l => l.pago === 'Pago').map(l => [l.data, 'Entrada', `Lavagem: ${l.servicoNome} (${l.cliente} - ${l.placa})`, l.pagamento, Number(l.valor || 0).toFixed(2).replace('.', ',')]);
+        const saidas = state.despesas.map(d => [d.data, 'Saida', d.descricao, d.categoria, Number(d.valor || 0).toFixed(2).replace('.', ',')]);
+        rows = [...entradas, ...saidas].sort((a, b) => (b[0] || '').localeCompare(a[0] || ''));
+      } else if (type === 'clientes') {
+        headers = ['Cliente', 'Telefone', 'Visitas', 'Total_Investido', 'Ultima_Visita'];
+        const map = new Map();
+        state.lavagens.forEach(l => {
+          const key = (l.telefone || l.cliente || '').replace(/\D/g, '') || (l.cliente || '').toLowerCase();
+          if (!key) return;
+          if (!map.has(key)) map.set(key, { cliente: l.cliente, telefone: l.telefone || '', visitas: 0, total: 0, ultima: l.data || '' });
+          const item = map.get(key);
+          item.visitas += 1;
+          if (l.pago === 'Pago') item.total += Number(l.valor || 0);
+          if ((l.data || '') > item.ultima) item.ultima = l.data;
+        });
+        rows = Array.from(map.values()).map(c => [c.cliente, c.telefone, c.visitas, c.total.toFixed(2).replace('.', ','), c.ultima]);
+      } else if (type === 'estoque') {
+        headers = ['Produto', 'Quantidade_Atual', 'Unidade', 'Estoque_Minimo'];
+        rows = state.estoque.map(e => [e.nome, String(e.quantidade).replace('.', ','), e.unidade, String(e.minimo).replace('.', ',')]);
+      } else if (type === 'equipe') {
+        headers = ['Data', 'Funcionario', 'Tipo', 'Descricao', 'Valor'];
+        rows = state.lancamentosEquipe.map(eq => [eq.data, eq.funcionarioNome, eq.tipo, eq.descricao, Number(eq.valor || 0).toFixed(2).replace('.', ',')]);
+      } else if (type === 'agendamentos') {
+        headers = ['Data', 'Horario', 'Cliente', 'Telefone', 'Placa', 'Veiculo', 'Servico', 'Valor', 'Status', 'Observacao'];
+        rows = state.agendamentos.map(b => [b.data, b.horario, b.cliente, b.telefone, b.placa, b.veiculo, b.servicoNome, Number(b.valor || 0).toFixed(2).replace('.', ','), b.status, b.observacao]);
+      }
+
+      const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(';'), ...rows.map(r => r.map(escapeCsv).join(';'))].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Planilha "${filename}" exportada!`, 'success');
+    };
+
+    window.handleBackupFileSelected = function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.data || typeof parsed.data !== 'object') {
+            showToast('Arquivo inválido: estrutura de backup Studio 247 não reconhecida.', 'error');
+            return;
+          }
+          populateBackupRestorePreview(parsed, file.name);
+        } catch (err) {
+          showToast('Erro ao ler o arquivo JSON. Verifique se o arquivo não está corrompido.', 'error');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    };
+
+    function populateBackupRestorePreview(parsed, filename) {
+      pendingRestorePayload = parsed;
+      document.getElementById('bkp-restore-preview-box').classList.remove('hidden');
+      document.getElementById('bkp-preview-filename').textContent = filename;
+      document.getElementById('bkp-preview-date').textContent = parsed.meta?.exportedAtBR || parsed.meta?.exportedAt || 'Não informada';
+      document.getElementById('bkp-preview-author').textContent = parsed.meta?.exportedBy || 'Studio 247';
+
+      const listEl = document.getElementById('bkp-restore-collections-list');
+      listEl.innerHTML = BACKUP_COLLECTIONS_META.map(c => {
+        const fileCount = Array.isArray(parsed.data[c.key]) ? parsed.data[c.key].length : 0;
+        const curCount = Array.isArray(state[c.key]) ? state[c.key].length : 0;
+        return `
+          <label class="p-3 rounded-xl bg-graphite-850 border border-graphite-800 flex items-center justify-between gap-2 cursor-pointer">
+            <span class="flex items-center gap-2 text-xs text-slate-200 font-semibold">
+              <input type="checkbox" value="${c.key}" checked class="bkp-restore-col-cb rounded text-cyan-500" />
+              <span>${c.label}</span>
+            </span>
+            <span class="text-[11px] font-mono text-cyan-400">${fileCount} <span class="text-slate-500">(atual: ${curCount})</span></span>
+          </label>
+        `;
+      }).join('') + `
+        <label class="p-3 rounded-xl bg-graphite-850 border border-graphite-800 flex items-center justify-between gap-2 cursor-pointer">
+          <span class="flex items-center gap-2 text-xs text-slate-200 font-semibold">
+            <input type="checkbox" value="configAgendamento" checked class="bkp-restore-col-cb rounded text-cyan-500" />
+            <span>Config. Horários & Vagas</span>
+          </span>
+          <span class="text-[11px] font-mono text-emerald-400">${parsed.data.configAgendamento ? 'Sim' : 'Não'}</span>
+        </label>
+      `;
+    }
+
+    window.cancelBackupRestorePreview = function() {
+      pendingRestorePayload = null;
+      document.getElementById('bkp-restore-preview-box').classList.add('hidden');
+      const input = document.getElementById('bkp-restore-file-input');
+      if (input) input.value = '';
+    };
+
+    window.executeBackupRestore = async function() {
+      if (!pendingRestorePayload || !pendingRestorePayload.data) return;
+
+      const selectedCols = Array.from(document.querySelectorAll('.bkp-restore-col-cb:checked')).map(cb => cb.value);
+      if (selectedCols.length === 0) {
+        showToast('Selecione pelo menos um módulo para restaurar.', 'warning');
+        return;
+      }
+
+      const mode = document.querySelector('input[name="bkp-restore-mode"]:checked')?.value || 'merge';
+      const ok = await askConfirmation(
+        'Confirmar Restauração de Dados',
+        mode === 'replace'
+          ? 'ATENÇÃO: No modo SUBSTITUIR, os dados atuais das coleções marcadas serão apagados e substituídos pelos dados do arquivo de backup. Deseja continuar?'
+          : 'Deseja mesclar e atualizar os dados do sistema com os registros do arquivo de backup?'
+      );
+      if (!ok) return;
+
+      const progressEl = document.getElementById('bkp-restore-progress');
+      progressEl.classList.remove('hidden');
+      progressEl.textContent = 'Restaurando dados, aguarde...';
+
+      let restoredCount = 0;
+
+      try {
+        for (const colKey of selectedCols) {
+          if (colKey === 'configAgendamento') {
+            const cfgData = pendingRestorePayload.data.configAgendamento;
+            if (cfgData && typeof cfgData === 'object') {
+              if (!useDemoMode && db) {
+                await setDoc(doc(db, 'studio247_configAgendamento', 'geral'), cfgData, { merge: true });
+              } else {
+                state.configAgendamento = { ...state.configAgendamento, ...cfgData };
+                localStorage.setItem('studio247_configAgendamento', JSON.stringify(state.configAgendamento));
+              }
+              restoredCount += 1;
+            }
+            continue;
+          }
+
+          const items = Array.isArray(pendingRestorePayload.data[colKey]) ? pendingRestorePayload.data[colKey] : [];
+
+          if (mode === 'replace') {
+            const currentItems = [...(state[colKey] || [])];
+            for (const curItem of currentItems) {
+              if (colKey === 'usuarios' && (curItem.email || '').toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase()) {
+                continue;
+              }
+              if (!useDemoMode && db) {
+                await deleteDoc(doc(db, `studio247_${colKey}`, curItem.id));
+              }
+            }
+            if (useDemoMode) {
+              state[colKey] = colKey === 'usuarios'
+                ? state.usuarios.filter(u => (u.email || '').toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase())
+                : [];
+            }
+          }
+
+          for (const rawItem of items) {
+            if (!rawItem || typeof rawItem !== 'object') continue;
+            const { id, ...fields } = rawItem;
+            if (colKey === 'usuarios' && (fields.email || '').toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase()) {
+              continue;
+            }
+            const docId = id || `${colKey}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            if (!useDemoMode && db) {
+              await setDoc(doc(db, `studio247_${colKey}`, docId), fields, { merge: true });
+            } else {
+              const idx = state[colKey].findIndex(x => x.id === docId);
+              if (idx !== -1) {
+                state[colKey][idx] = { id: docId, ...fields };
+              } else {
+                state[colKey].push({ id: docId, ...fields });
+              }
+            }
+            restoredCount += 1;
+          }
+
+          if (useDemoMode) {
+            saveDemoCollection(colKey, state[colKey]);
+          }
+        }
+
+        progressEl.textContent = `Restauração concluída! ${restoredCount} item(ns) processado(s).`;
+        showToast(`Restauração concluída com sucesso (${restoredCount} registros)!`, 'success');
+        setTimeout(() => {
+          progressEl.classList.add('hidden');
+          cancelBackupRestorePreview();
+          renderAll();
+        }, 1200);
+      } catch (err) {
+        console.error('Erro na restauração:', err);
+        progressEl.textContent = `Erro durante a restauração: ${err.message}`;
+        showToast(`Erro ao restaurar backup: ${err.message}`, 'error');
+      }
+    };
+
+    // =========================================================================
+    // MÓDULO 11: INFRAESTRUTURA, TAMANHO DO BANCO E PLANOS (EXCLUSIVO MASTER)
+    // =========================================================================
+    function estimateFirestoreDocBytes(colName, docObj) {
+      // Fórmula oficial aproximada do Google Cloud Firestore:
+      // 32 bytes base + tamanho do nome da coleção + tamanho do ID do documento + tamanho dos campos/valores
+      const encoder = new TextEncoder();
+      const colBytes = encoder.encode(`studio247_${colName}`).length + 1;
+      const idBytes = encoder.encode(String(docObj.id || 'auto_id_20_chars_0000')).length + 1;
+      const jsonBody = JSON.stringify(docObj || {});
+      const bodyBytes = encoder.encode(jsonBody).length;
+      return 32 + colBytes + idBytes + bodyBytes;
+    }
+
+    function renderInfrastructureSection() {
+      if (!isCurrentUserMasterAdmin()) return;
+
+      const SPARK_STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GiB (1.073.741.824 bytes)
+      const SPARK_DAILY_READS = 50000;
+      const SPARK_DAILY_WRITES = 20000;
+      const SPARK_AUTH_MAU = 50000;
+      const VERCEL_HOBBY_BANDWIDTH_BYTES = 100 * 1024 * 1024 * 1024; // 100 GB
+
+      const allCols = [
+        ...BACKUP_COLLECTIONS_META.map(c => ({ key: c.key, label: c.label, firestoreName: `studio247_${c.key}`, docs: state[c.key] || [] })),
+        { key: 'configAgendamento', label: 'Config. Agendamento', firestoreName: 'studio247_configAgendamento', docs: [{ id: 'geral', ...state.configAgendamento }] }
+      ];
+
+      let totalDbBytes = 0;
+      let totalDbDocs = 0;
+
+      const colMetrics = allCols.map(col => {
+        let colBytes = 0;
+        col.docs.forEach(d => {
+          colBytes += estimateFirestoreDocBytes(col.key, d);
+        });
+        totalDbBytes += colBytes;
+        totalDbDocs += col.docs.length;
+        return {
+          ...col,
+          count: col.docs.length,
+          bytes: colBytes,
+          avgBytes: col.docs.length > 0 ? Math.round(colBytes / col.docs.length) : 0
+        };
+      });
+
+      const pctUsed = (totalDbBytes / SPARK_STORAGE_LIMIT_BYTES) * 100;
+      const pctFormatted = pctUsed < 0.01 && totalDbBytes > 0 ? '< 0,01%' : `${pctUsed.toFixed(3).replace('.', ',')}%`;
+
+      // Estimativa de lavagens restantes dentro de 1 GiB (~550 bytes por lavagem)
+      const avgWashBytes = Math.max(450, colMetrics.find(c => c.key === 'lavagens')?.avgBytes || 550);
+      const remainingBytes = Math.max(0, SPARK_STORAGE_LIMIT_BYTES - totalDbBytes);
+      const remainingWashesEst = Math.floor(remainingBytes / avgWashBytes);
+
+      const fbSizeEl = document.getElementById('infra-fb-used-size');
+      if (fbSizeEl) fbSizeEl.textContent = formatBytesHuman(totalDbBytes);
+
+      const fbPctEl = document.getElementById('infra-fb-used-pct');
+      if (fbPctEl) fbPctEl.textContent = `${pctFormatted} de 1 GiB (Grátis)`;
+
+      const fbDocsEl = document.getElementById('infra-fb-total-docs');
+      if (fbDocsEl) fbDocsEl.textContent = `${totalDbDocs} docs`;
+
+      const fbRemEl = document.getElementById('infra-fb-remaining-washes');
+      if (fbRemEl) fbRemEl.textContent = `Espaço para +${remainingWashesEst.toLocaleString('pt-BR')} lavagens`;
+
+      // Barras Firebase
+      const storageRatioEl = document.getElementById('infra-fb-storage-ratio');
+      if (storageRatioEl) storageRatioEl.textContent = `${formatBytesHuman(totalDbBytes)} / 1.024 MB (1 GiB)`;
+      const storageBarEl = document.getElementById('infra-fb-storage-bar');
+      if (storageBarEl) storageBarEl.style.width = `${Math.min(100, Math.max(1.5, pctUsed))}%`;
+
+      // Leituras por sessão (ao abrir o painel, lê os documentos das coleções ativas)
+      const readsPerSession = Math.max(1, totalDbDocs);
+      const maxSessionsPerDay = Math.floor(SPARK_DAILY_READS / readsPerSession);
+      const readsRatioEl = document.getElementById('infra-fb-reads-ratio');
+      if (readsRatioEl) readsRatioEl.textContent = `~${readsPerSession} leituras/acesso (Limite: 50.000/dia)`;
+      const readsBarEl = document.getElementById('infra-fb-reads-bar');
+      if (readsBarEl) readsBarEl.style.width = `${Math.min(100, Math.max(1.5, (readsPerSession / SPARK_DAILY_READS) * 100))}%`;
+      const opensHintEl = document.getElementById('infra-fb-opens-per-day');
+      if (opensHintEl) opensHintEl.textContent = `Com o tamanho atual do banco, você pode abrir o sistema ~${maxSessionsPerDay.toLocaleString('pt-BR')} vezes por dia no plano gratuito.`;
+
+      // Gravações hoje
+      const todayISO = getTodayISO(0);
+      const todayWashesCount = state.lavagens.filter(l => l.data === todayISO).length;
+      const todayBookingsCount = state.agendamentos.filter(b => b.data === todayISO).length;
+      const estTodayWrites = todayWashesCount * 2 + todayBookingsCount;
+      const writesRatioEl = document.getElementById('infra-fb-writes-ratio');
+      if (writesRatioEl) writesRatioEl.textContent = `~${estTodayWrites} hoje / 20.000 gravações/dia`;
+      const writesBarEl = document.getElementById('infra-fb-writes-bar');
+      if (writesBarEl) writesBarEl.style.width = `${Math.min(100, Math.max(1.5, (estTodayWrites / SPARK_DAILY_WRITES) * 100))}%`;
+
+      // Usuários Auth
+      const usersCount = Math.max(1, state.usuarios.length);
+      const authRatioEl = document.getElementById('infra-fb-auth-ratio');
+      if (authRatioEl) authRatioEl.textContent = `${usersCount} / 50.000 usuários/mês`;
+      const authBarEl = document.getElementById('infra-fb-auth-bar');
+      if (authBarEl) authBarEl.style.width = `${Math.min(100, Math.max(1.5, (usersCount / SPARK_AUTH_MAU) * 100))}%`;
+
+      // Tabela de Coleções
+      const tbody = document.getElementById('infra-collections-table-body');
+      if (tbody) {
+        tbody.innerHTML = colMetrics
+          .sort((a, b) => b.bytes - a.bytes)
+          .map(c => {
+            const share = totalDbBytes > 0 ? ((c.bytes / totalDbBytes) * 100).toFixed(1).replace('.', ',') : '0,0';
+            return `
+              <tr class="hover:bg-graphite-850/60 transition">
+                <td class="py-3 px-3 font-mono text-xs text-cyan-300 font-bold">${c.firestoreName}</td>
+                <td class="py-3 px-3 text-xs text-slate-200 font-medium">${c.label}</td>
+                <td class="py-3 px-3 text-xs font-bold text-white">${c.count}</td>
+                <td class="py-3 px-3 text-xs text-slate-400 font-mono">${c.avgBytes} B</td>
+                <td class="py-3 px-3 text-xs font-bold text-amber-300 font-mono">${formatBytesHuman(c.bytes)}</td>
+                <td class="py-3 px-3 text-right text-xs font-semibold text-slate-300">${share}%</td>
+              </tr>
+            `;
+          }).join('');
+      }
+
+      // Métricas Vercel (Tamanho real do HTML + estimativa logo STUDIO247.png)
+      const htmlBytes = new TextEncoder().encode(document.documentElement.outerHTML).length;
+      const estimatedLogoBytes = 65 * 1024; // ~65 KB estimados para STUDIO247.png
+      const totalVercelAppBytes = htmlBytes + estimatedLogoBytes;
+      const estVisitsPerMonth = Math.floor(VERCEL_HOBBY_BANDWIDTH_BYTES / Math.max(1, totalVercelAppBytes));
+
+      const vercelSizeEl = document.getElementById('infra-vercel-app-size');
+      if (vercelSizeEl) vercelSizeEl.textContent = formatBytesHuman(totalVercelAppBytes);
+
+      const vercelDetailEl = document.getElementById('infra-vercel-html-detail');
+      if (vercelDetailEl) vercelDetailEl.textContent = `${formatBytesHuman(htmlBytes)} (código) + ~65 KB (logo)`;
+
+      const vercelVisitsEl = document.getElementById('infra-vercel-est-visits');
+      if (vercelVisitsEl) vercelVisitsEl.textContent = `~${Math.floor(estVisitsPerMonth / 1000)} mil`;
+
+      const vercelBwHint = document.getElementById('infra-vercel-bandwidth-hint');
+      if (vercelBwHint) vercelBwHint.textContent = `Com ~${formatBytesHuman(totalVercelAppBytes)} por carregamento, 100 GB/mês suportam ~${estVisitsPerMonth.toLocaleString('pt-BR')} aberturas mensais.`;
     }
 
     // =========================================================================
